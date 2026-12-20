@@ -203,19 +203,37 @@
       width: 100%;
       aspect-ratio: 3 / 4;
       transform-style: preserve-3d;
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.85s cubic-bezier(0.34, 1.32, 0.5, 1);
+      will-change: transform;
+    }
+
+    /* Entrada escalonada suave al cargar la página */
+    @keyframes cardEntrance {
+      0% {
+        opacity: 0;
+        transform: translate3d(0, 26px, 0) scale(0.92);
+      }
+      100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+    }
+
+    .card-scene.card-enter {
+      animation: cardEntrance 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     /* Animación de emoción al pasar el mouse (wiggle sutil + elevación) */
     @keyframes giftWiggle {
-      0%, 100% { transform: translateY(-8px) scale(1.03) rotate(0deg); }
-      25% { transform: translateY(-8px) scale(1.03) rotate(-1.6deg); }
-      75% { transform: translateY(-8px) scale(1.03) rotate(1.6deg); }
+      0%, 100% { transform: translate3d(0, -8px, 0) scale(1.03) rotate(0deg); }
+      25% { transform: translate3d(0, -8px, 0) scale(1.03) rotate(-1.4deg); }
+      75% { transform: translate3d(0, -8px, 0) scale(1.03) rotate(1.4deg); }
     }
 
     .card-scene:not(.is-opened):not(.is-opening):hover .card-inner {
       animation: giftWiggle 0.55s ease-in-out;
-      transform: translateY(-8px) scale(1.03);
+      transform: translate3d(0, -8px, 0) scale(1.03);
     }
 
     /* Animación dramática de sacudida antes de voltear */
@@ -223,13 +241,13 @@
       0% { transform: scale(1.04) rotate(0deg); }
       20% { transform: scale(1.07) rotate(-4deg); }
       40% { transform: scale(1.09) rotate(4deg); }
-      60% { transform: scale(1.08) rotate(-3deg); }
-      80% { transform: scale(1.06) rotate(3deg); }
+      60% { transform: scale(1.08) rotate(-2.5deg); }
+      80% { transform: scale(1.06) rotate(2.5deg); }
       100% { transform: scale(1.05) rotate(0deg); }
     }
 
     .card-scene.is-opening .card-inner {
-      animation: excitementShake 0.42s ease-in-out;
+      animation: excitementShake 0.38s ease-in-out;
     }
 
     .card-scene.is-flipped .card-inner {
@@ -243,6 +261,7 @@
       -webkit-backface-visibility: hidden;
       border-radius: 1.35rem;
       overflow: hidden;
+      will-change: transform;
     }
 
     /* Variaciones de color festivo para los paquetes cerrados */
@@ -301,39 +320,126 @@
       height: 14px;
       transform: translateY(-50%);
       background: linear-gradient(180deg, #9c7a1f 0%, #f9e29c 45%, #d4af37 70%, #8c6a15 100%);
-      opacity: 0.38;
+      opacity: 0.32;
       pointer-events: none;
     }
 
-    /* Marco interior punteado */
-    .card-front::before {
-      content: '';
-      position: absolute;
-      inset: 9px;
-      border: 1px dashed rgba(249, 226, 156, 0.36);
-      border-radius: 0.95rem;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    /* Cara trasera (abierta / entregada con efecto escarchado) */
+    /* Cara trasera (Carta tradicional del mazo de tréboles) */
     .card-back {
       transform: rotateY(180deg);
       background:
-        radial-gradient(circle at top, rgba(249, 226, 156, 0.2), transparent 58%),
-        linear-gradient(145deg, rgba(16, 48, 38, 0.92) 0%, rgba(7, 23, 18, 0.95) 100%);
-      border: 2px solid rgba(212, 175, 55, 0.42);
+        radial-gradient(circle at center, #ffffff 0%, #fcfbf7 78%, #eee6d4 100%);
+      border: 2px solid #d4af37;
       box-shadow:
-        0 12px 24px rgba(0, 0, 0, 0.42),
-        inset 0 0 0 5px rgba(255, 255, 255, 0.04);
+        0 14px 28px rgba(0, 0, 0, 0.5),
+        inset 0 0 0 4px #ffffff,
+        inset 0 0 0 5.5px rgba(212, 175, 55, 0.45);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1rem;
+      padding: 0.4rem;
       text-align: center;
-      opacity: 0.88;
-      filter: saturate(0.9);
+      color: #111815;
+    }
+
+    /* Contenedor interior del diseño real de la baraja */
+    .real-card-layout {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .playing-card-corner {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 0.92;
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 800;
+      color: #111815;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .playing-card-corner.top-left {
+      top: 6px;
+      left: 7px;
+    }
+
+    .playing-card-corner.bottom-right {
+      bottom: 6px;
+      right: 7px;
+      transform: rotate(180deg);
+    }
+
+    /* Zona de símbolos (pips) como en una baraja real */
+    .pips-area {
+      position: relative;
+      width: 66%;
+      height: 74%;
+    }
+
+    .pip {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      line-height: 1;
+      color: #111815;
+      font-size: clamp(1.05rem, 1.9vw, 1.4rem);
+      user-select: none;
+    }
+
+    .pip.flipped {
+      transform: translate(-50%, -50%) rotate(180deg);
+    }
+
+    /* Tamaños en el modal grande */
+    .modal-real-card .pip {
+      font-size: 1.85rem;
+    }
+
+    .modal-real-card .playing-card-corner.top-left {
+      top: 8px;
+      left: 10px;
+    }
+
+    .modal-real-card .playing-card-corner.bottom-right {
+      bottom: 8px;
+      right: 10px;
+    }
+
+    /* Marco para figuras reales (J, Q, K) */
+    .court-frame {
+      width: 70%;
+      height: 74%;
+      border: 1.5px solid #1f2924;
+      border-radius: 6px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(212, 175, 55, 0.08) 0px,
+          rgba(212, 175, 55, 0.08) 4px,
+          transparent 4px,
+          transparent 8px
+        ),
+        linear-gradient(180deg, #fffdf7 0%, #f5efdf 50%, #fffdf7 100%);
+      box-shadow: inset 0 0 0 2px #d4af37;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 4px;
+      position: relative;
+    }
+
+    .court-divider {
+      width: 82%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #967218, transparent);
     }
 
     /* Brillo metálico que cruza la tarjeta */
@@ -504,7 +610,7 @@
       </h1>
 
       <p class="mt-1.5 text-sm sm:text-base text-amber-100/85 max-w-xl mx-auto">
-        Elige una de las <strong class="text-amber-300">11 sorpresas navideñas</strong> para descubrir el número de regalo que te tocó. ¡Mucho éxito y felices fiestas!
+        Elige un número del <strong class="text-amber-300">1 al 11</strong> para voltear tu tarjeta y descubrir qué <strong class="text-amber-300">carta de tréboles ♣</strong> te tocó. ¡Mucho éxito y felices fiestas!
       </p>
 
       <!-- Barra de estado y botones -->
@@ -564,51 +670,35 @@
     </section>
 
     <!-- Pie de página -->
-    <footer class="mt-10 pt-4 border-t border-amber-500/15 text-center text-xs text-amber-100/55">
-      El progreso se guarda automáticamente en este navegador para evitar pérdidas accidentales.
+    <footer class="mt-8 text-center text-xs text-amber-200/50">
+      El progreso se guarda automáticamente en este dispositivo.
     </footer>
   </main>
 
-  <!-- Modal de revelación festiva con medallón y rayos giratorios -->
-  <div id="reveal-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="reveal-title">
-    <div id="reveal-content" class="relative w-full max-w-md rounded-3xl p-[3px] bg-gradient-to-br from-amber-200 via-yellow-500 to-rose-700 reveal-badge">
-      <div class="rounded-[1.35rem] bg-gradient-to-b from-[#3d0814] via-[#220710] to-[#08241b] p-7 sm:p-9 text-center relative overflow-hidden">
-        <!-- Rayos giratorios detrás del medallón -->
-        <div class="sunburst-rays"></div>
+  <!-- Modal de revelación festivo -->
+  <div id="reveal-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="reveal-title">
+    <div id="reveal-content" class="reveal-badge relative w-full max-w-sm rounded-3xl border border-amber-300/60 bg-gradient-to-b from-[#3d0a17] via-[#1c080e] to-[#0a1f18] p-7 sm:p-8 text-center overflow-hidden shadow-2xl">
+      <div class="sunburst-rays" aria-hidden="true"></div>
 
-        <!-- Destellos decorativos -->
-        <div class="absolute -top-12 -left-12 w-36 h-36 rounded-full bg-amber-400/25 blur-2xl pointer-events-none"></div>
-        <div class="absolute -bottom-12 -right-12 w-36 h-36 rounded-full bg-emerald-400/25 blur-2xl pointer-events-none"></div>
+      <h2 id="reveal-title" class="relative z-10 font-christmas text-3xl sm:text-4xl font-bold text-amber-50 mb-1">
+        ¡Sorpresa revelada!
+      </h2>
 
-        <p class="relative z-10 text-xs sm:text-sm uppercase tracking-[0.22em] text-amber-300 font-semibold mb-1.5">
-          ✨ ¡Felicidades! ✨
-        </p>
+      <p class="relative z-10 text-sm text-amber-100/80 mb-6">Tu carta de tréboles asignada es:</p>
 
-        <h2 id="reveal-title" class="relative z-10 font-christmas text-3xl sm:text-4xl font-bold text-amber-50 mb-1">
-          ¡Sorpresa revelada!
-        </h2>
-
-        <p class="relative z-10 text-sm text-amber-100/80 mb-6">Tu número de regalo asignado es:</p>
-
-        <!-- Medallón dorado gigante -->
-        <div class="relative z-10 mx-auto w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-gradient-to-br from-amber-200 via-amber-500 to-yellow-700 p-2 shadow-2xl mb-6 flex items-center justify-center">
-          <div class="w-full h-full rounded-full bg-gradient-to-b from-[#2b0710] to-[#0e0306] flex flex-col items-center justify-center border-2 border-amber-200/45 shadow-inner">
-            <span class="text-xs uppercase tracking-[0.2em] text-amber-300/85 font-semibold -mb-1">Regalo</span>
-            <span id="modal-gift-number" class="font-display text-6xl sm:text-7xl font-extrabold text-gold-shimmer leading-none">
-              1
-            </span>
-          </div>
-        </div>
-
-        <p class="relative z-10 text-sm text-amber-100/85 mb-7">
-          Pasa por el regalo marcado con el número <strong id="modal-gift-text" class="text-amber-300 text-base">1</strong>. 🎁
-        </p>
-
-        <button id="close-reveal-btn" type="button"
-          class="relative z-10 w-full py-3.5 px-6 rounded-xl font-bold text-[#23060c] bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 hover:brightness-110 active:scale-[0.98] transition shadow-lg">
-          Continuar con el sorteo
-        </button>
+      <!-- Naipe de tréboles gigante en el modal -->
+      <div id="modal-real-card" class="modal-real-card relative z-10 mx-auto w-44 h-64 sm:w-48 sm:h-72 rounded-2xl bg-gradient-to-b from-white via-[#fcfbf7] to-[#efe8d6] border-[3px] border-amber-400 shadow-2xl mb-6 p-2 text-[#111815]">
+        <!-- Se genera dinámicamente con JS -->
       </div>
+
+      <p class="relative z-10 text-sm text-amber-100/85 mb-7">
+        Pasa por el regalo correspondiente a la carta <strong id="modal-gift-text" class="text-amber-300 text-base">A de Tréboles ♣</strong>. 🎁
+      </p>
+
+      <button id="close-reveal-btn" type="button"
+        class="relative z-10 w-full py-3.5 px-6 rounded-xl font-bold text-[#23060c] bg-gradient-to-r from-amber-200 via-amber-400 to-yellow-500 hover:brightness-110 active:scale-[0.98] transition shadow-lg">
+        Continuar con el sorteo
+      </button>
     </div>
   </div>
 
@@ -639,8 +729,9 @@
 
   <script>
     (() => {
-      const TOTAL_CARDS = 11;
-      const STORAGE_KEY = 'posada_regalos_estado_v1';
+      const CLUB_CARDS = ['A', 'K', 'Q', 'J', '10', '9', '8', '7', '6', '5', '4'];
+      const TOTAL_CARDS = CLUB_CARDS.length;
+      const STORAGE_KEY = 'posada_regalos_treboles_v2';
 
       // Referencias del DOM
       const cardsContainer = document.getElementById('cards-container');
@@ -655,7 +746,7 @@
       // Modales
       const revealModal = document.getElementById('reveal-modal');
       const revealContent = document.getElementById('reveal-content');
-      const modalGiftNumber = document.getElementById('modal-gift-number');
+      const modalRealCard = document.getElementById('modal-real-card');
       const modalGiftText = document.getElementById('modal-gift-text');
       const closeRevealBtn = document.getElementById('close-reveal-btn');
 
@@ -691,27 +782,54 @@
       let audioCtx = null;
 
       /**
-       * Mezcla aleatoria Fisher-Yates para repartir del 1 al 11 sin repeticiones
+       * Mezcla aleatoria Fisher-Yates para repartir las 11 cartas sin repetir
        */
       function shuffle(array) {
-        const arr = [...array];
-        for (let i = arr.length - 1; i > 0; i--) {
+        const copy = [...array];
+        for (let i = copy.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          [arr[i], arr[j]] = [arr[j], arr[i]];
+          [copy[i], copy[j]] = [copy[j], copy[i]];
         }
-        return arr;
+        return copy;
       }
 
       /**
-       * Crea un nuevo estado inicial con los regalos del 1 al 11 mezclados
+       * Crea un nuevo estado inicial con las cartas de tréboles mezcladas
        */
       function createFreshState() {
-        const numbers = Array.from({ length: TOTAL_CARDS }, (_, i) => i + 1);
         return {
-          assignments: shuffle(numbers),
+          assignments: shuffle(CLUB_CARDS),
           opened: [],
-          soundEnabled: state ? state.soundEnabled : true
+          soundEnabled: state.soundEnabled
         };
+      }
+
+      /**
+       * Carga el progreso guardado en localStorage o crea uno nuevo
+       */
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (
+              Array.isArray(parsed.assignments) &&
+              parsed.assignments.length === TOTAL_CARDS &&
+              Array.isArray(parsed.opened)
+            ) {
+              state = {
+                assignments: parsed.assignments,
+                opened: parsed.opened,
+                soundEnabled: parsed.soundEnabled !== false
+              };
+              return;
+            }
+          }
+        } catch (err) {
+          console.warn('No se pudo leer localStorage:', err);
+        }
+        state = createFreshState();
+        saveState();
       }
 
       /**
@@ -726,123 +844,21 @@
       }
 
       /**
-       * Carga el estado desde localStorage o crea uno nuevo si no existe
-       */
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (
-              parsed &&
-              Array.isArray(parsed.assignments) &&
-              parsed.assignments.length === TOTAL_CARDS &&
-              Array.isArray(parsed.opened)
-            ) {
-              state = {
-                assignments: parsed.assignments,
-                opened: parsed.opened,
-                soundEnabled: typeof parsed.soundEnabled === 'boolean' ? parsed.soundEnabled : true
-              };
-              return;
-            }
-          }
-        } catch (err) {
-          console.warn('Error al leer localStorage:', err);
-        }
-        state = createFreshState();
-        saveState();
-      }
-
-      /**
-       * Efecto de sonido festivo (acorde de campanitas navideñas) con Web Audio API
-       */
-      function playRevealChime() {
-        if (!state.soundEnabled) return;
-        try {
-          if (!audioCtx) {
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          }
-          if (audioCtx.state === 'suspended') {
-            audioCtx.resume();
-          }
-
-          const now = audioCtx.currentTime;
-          // Melodía brillante ascendente estilo cascabel / campanilla
-          const notes = [
-            { freq: 523.25, t: 0.00, dur: 0.85 },
-            { freq: 659.25, t: 0.07, dur: 0.85 },
-            { freq: 783.99, t: 0.14, dur: 0.90 },
-            { freq: 1046.50, t: 0.22, dur: 1.10 },
-            { freq: 1318.51, t: 0.30, dur: 1.20 }
-          ];
-
-          notes.forEach(({ freq, t, dur }, idx) => {
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = idx >= 3 ? 'sine' : 'triangle';
-            osc.frequency.setValueAtTime(freq, now + t);
-
-            gain.gain.setValueAtTime(0.001, now + t);
-            gain.gain.exponentialRampToValueAtTime(0.13, now + t + 0.025);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + t + dur);
-
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            osc.start(now + t);
-            osc.stop(now + t + dur + 0.05);
-          });
-        } catch (err) {
-          console.warn('Error al reproducir sonido:', err);
-        }
-      }
-
-      /**
-       * Dispara confeti festivo navideño (rojo, dorado, verde, blanco)
-       */
-      function fireConfetti(isGrandFinale = false) {
-        const colors = ['#d4af37', '#fff3c4', '#e11d48', '#16a34a', '#ffffff'];
-        if (typeof confetti !== 'function') return;
-
-        confetti({
-          particleCount: isGrandFinale ? 140 : 100,
-          spread: isGrandFinale ? 110 : 85,
-          origin: { y: 0.58 },
-          colors
-        });
-
-        setTimeout(() => {
-          confetti({
-            particleCount: isGrandFinale ? 80 : 55,
-            angle: 60,
-            spread: 65,
-            origin: { x: 0.04, y: 0.68 },
-            colors
-          });
-          confetti({
-            particleCount: isGrandFinale ? 80 : 55,
-            angle: 120,
-            spread: 65,
-            origin: { x: 0.96, y: 0.68 },
-            colors
-          });
-        }, 220);
-      }
-
-      /**
-       * Actualiza el contador, banner final y botón de sonido
+       * Actualiza el contador, botón de sonido y banner final
        */
       function updateUIControls() {
         const remaining = TOTAL_CARDS - state.opened.length;
+        counterText.textContent =
+          remaining === 0
+            ? '¡Todos los regalos entregados!'
+            : remaining === 1
+            ? 'Queda 1 de 11 regalos'
+            : `Quedan ${remaining} de ${TOTAL_CARDS} regalos`;
+
         if (remaining === 0) {
-          counterText.textContent = '¡Todos los regalos han sido entregados! 🎉';
           finaleBanner.classList.remove('hidden');
         } else {
           finaleBanner.classList.add('hidden');
-          counterText.textContent = remaining === 1
-            ? `Queda 1 de ${TOTAL_CARDS} regalo`
-            : `Quedan ${remaining} de ${TOTAL_CARDS} regalos`;
         }
 
         soundIcon.textContent = state.soundEnabled ? '🔊' : '🔇';
@@ -850,30 +866,221 @@
       }
 
       /**
-       * Renderiza las 11 tarjetas en la cuadrícula (SIN números en el frente)
+       * Reproduce una melodía suave de campanitas con Web Audio API
+       */
+      function playRevealChime() {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          const now = audioCtx.currentTime;
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+
+            gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.09 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.55);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.09);
+            osc.stop(now + idx * 0.09 + 0.6);
+          });
+        } catch (err) {
+          console.warn('Audio no disponible:', err);
+        }
+      }
+
+      /**
+       * Lanza confeti festivo navideño al revelar una carta
+       */
+      function fireConfetti(isFinal = false) {
+        if (typeof confetti !== 'function') return;
+        const colors = ['#d4af37', '#fff3c4', '#9e1b37', '#185c45', '#ffffff'];
+
+        confetti({
+          particleCount: isFinal ? 160 : 85,
+          spread: isFinal ? 100 : 75,
+          origin: { y: 0.6 },
+          colors
+        });
+
+        if (isFinal) {
+          setTimeout(() => {
+            confetti({
+              particleCount: 110,
+              angle: 60,
+              spread: 70,
+              origin: { x: 0, y: 0.7 },
+              colors
+            });
+            confetti({
+              particleCount: 110,
+              angle: 120,
+              spread: 70,
+              origin: { x: 1, y: 0.7 },
+              colors
+            });
+          }, 300);
+        }
+      }
+
+      /**
+       * Posiciones exactas de los tréboles (pips) como en una baraja real
+       * Formato: [left%, top%, invertido]
+       */
+      const PIP_LAYOUTS = {
+        '4': [
+          [24, 18, false], [76, 18, false],
+          [24, 82, true],  [76, 82, true]
+        ],
+        '5': [
+          [24, 18, false], [76, 18, false],
+          [50, 50, false],
+          [24, 82, true],  [76, 82, true]
+        ],
+        '6': [
+          [24, 18, false], [76, 18, false],
+          [24, 50, false], [76, 50, false],
+          [24, 82, true],  [76, 82, true]
+        ],
+        '7': [
+          [24, 18, false], [76, 18, false],
+          [50, 34, false],
+          [24, 50, false], [76, 50, false],
+          [24, 82, true],  [76, 82, true]
+        ],
+        '8': [
+          [24, 18, false], [76, 18, false],
+          [50, 34, false],
+          [24, 50, false], [76, 50, false],
+          [50, 66, true],
+          [24, 82, true],  [76, 82, true]
+        ],
+        '9': [
+          [24, 14, false], [76, 14, false],
+          [24, 38, false], [76, 38, false],
+          [50, 50, false],
+          [24, 62, true],  [76, 62, true],
+          [24, 86, true],  [76, 86, true]
+        ],
+        '10': [
+          [24, 14, false], [76, 14, false],
+          [50, 27, false],
+          [24, 38, false], [76, 38, false],
+          [24, 62, true],  [76, 62, true],
+          [50, 73, true],
+          [24, 86, true],  [76, 86, true]
+        ]
+      };
+
+      const COURT_INFO = {
+        'J': { title: 'JACK', crown: '⚜️' },
+        'Q': { title: 'QUEEN', crown: '♛' },
+        'K': { title: 'KING', crown: '♚' }
+      };
+
+      /**
+       * Genera el HTML de una carta de tréboles tradicional lo más real posible
+       */
+      function buildTraditionalClubCardHTML(rank, isModal = false) {
+        const cornerValSize = isModal ? 'text-2xl sm:text-3xl' : 'text-sm sm:text-base';
+        const cornerSuitSize = isModal ? 'text-lg sm:text-xl' : 'text-xs sm:text-sm';
+
+        let centerHTML = '';
+
+        if (rank === 'A') {
+          // As de Tréboles clásico con emblema grande
+          centerHTML = `
+            <div class="flex flex-col items-center justify-center">
+              <span class="${isModal ? 'text-8xl sm:text-[7rem]' : 'text-6xl sm:text-7xl'} leading-none text-[#111815] drop-shadow-sm">♣</span>
+              <span class="${isModal ? 'text-xs mt-1 tracking-[0.28em]' : 'text-[8px] mt-0.5 tracking-[0.2em]'} font-display font-bold text-[#967218]">AS</span>
+            </div>
+          `;
+        } else if (COURT_INFO[rank]) {
+          // Figuras reales (J, Q, K) con marco de corte
+          const info = COURT_INFO[rank];
+          centerHTML = `
+            <div class="court-frame">
+              <div class="flex flex-col items-center leading-none">
+                <span class="${isModal ? 'text-3xl' : 'text-xl'} text-[#111815]">${info.crown}</span>
+                <span class="${isModal ? 'text-[10px]' : 'text-[7px]'} font-display font-bold tracking-widest text-[#967218] mt-0.5">${info.title}</span>
+              </div>
+              <div class="court-divider"></div>
+              <div class="flex items-center justify-center gap-1">
+                <span class="${isModal ? 'text-4xl' : 'text-2xl'} font-display font-extrabold text-[#111815]">${rank}</span>
+                <span class="${isModal ? 'text-3xl' : 'text-xl'} text-[#111815]">♣</span>
+              </div>
+              <div class="court-divider"></div>
+              <div class="flex flex-col items-center leading-none rotate-180">
+                <span class="${isModal ? 'text-3xl' : 'text-xl'} text-[#111815]">${info.crown}</span>
+                <span class="${isModal ? 'text-[10px]' : 'text-[7px]'} font-display font-bold tracking-widest text-[#967218] mt-0.5">${info.title}</span>
+              </div>
+            </div>
+          `;
+        } else {
+          // Cartas numéricas 4 a 10 con distribución real de tréboles
+          const pips = PIP_LAYOUTS[rank] || [];
+          const pipsHTML = pips
+            .map(
+              ([x, y, flipped]) =>
+                `<span class="pip ${flipped ? 'flipped' : ''}" style="left:${x}%; top:${y}%;">♣</span>`
+            )
+            .join('');
+          centerHTML = `<div class="pips-area">${pipsHTML}</div>`;
+        }
+
+        return `
+          <div class="real-card-layout">
+            <div class="playing-card-corner top-left">
+              <span class="${cornerValSize}">${rank}</span>
+              <span class="${cornerSuitSize} leading-none">♣</span>
+            </div>
+
+            ${centerHTML}
+
+            <div class="playing-card-corner bottom-right">
+              <span class="${cornerValSize}">${rank}</span>
+              <span class="${cornerSuitSize} leading-none">♣</span>
+            </div>
+          </div>
+        `;
+      }
+
+      /**
+       * Renderiza las 11 tarjetas (números 1-11 al frente, carta de tréboles real al reverso)
        */
       function renderCards() {
         cardsContainer.innerHTML = '';
 
         for (let i = 0; i < TOTAL_CARDS; i++) {
-          const giftNumber = state.assignments[i];
+          const cardNumber = i + 1;
+          const clubCard = state.assignments[i];
           const isOpened = state.opened.includes(i);
           const themeClass = i % 2 === 0 ? 'card-theme-wine' : 'card-theme-pine';
 
           const scene = document.createElement('button');
           scene.type = 'button';
-          scene.className = `card-scene ${themeClass} text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-[1.35rem] ${
+          scene.className = `card-scene card-enter ${themeClass} text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 rounded-[1.35rem] ${
             isOpened ? 'is-opened is-flipped' : ''
           }`;
+          scene.style.animationDelay = `${i * 55}ms`;
           scene.setAttribute('aria-label', isOpened
-            ? `Tarjeta entregada. Regalo número ${giftNumber}`
-            : `Tarjeta sorpresa cerrada. Presiona para revelar tu regalo`
+            ? `Tarjeta ${cardNumber} abierta. Carta ${clubCard} de tréboles`
+            : `Tarjeta número ${cardNumber}. Presiona para voltear`
           );
           scene.disabled = isOpened;
 
           scene.innerHTML = `
             <div class="card-inner">
-              <!-- Cara frontal (paquete de regalo sin número) -->
+              <!-- Cara frontal (paquete de regalo con número del 1 al 11) -->
               <div class="card-face card-front">
                 <div class="ribbon-v"></div>
                 <div class="ribbon-h"></div>
@@ -883,26 +1090,20 @@
                   ${bowSvg}
                 </div>
 
-                <div class="flex flex-col items-center justify-center z-10 bg-black/20 px-3 py-2.5 rounded-2xl border border-amber-200/20 backdrop-blur-[2px]">
-                  <span class="text-4xl sm:text-5xl mb-1.5 drop-shadow-md">${cardDecorIcons[i]}</span>
-                  <span class="font-christmas text-2xl sm:text-3xl font-bold text-gold-gradient leading-none">Sorpresa</span>
+                <div class="flex flex-col items-center justify-center z-10 bg-black/25 w-20 h-20 sm:w-24 sm:h-24 rounded-full border-2 border-amber-200/50 backdrop-blur-[2px] shadow-inner">
+                  <span class="font-display text-4xl sm:text-5xl font-extrabold text-gold-shimmer leading-none drop-shadow-md">${cardNumber}</span>
                 </div>
 
                 <div class="z-10 px-3 py-1 rounded-full bg-black/35 border border-amber-300/40 text-[11px] font-semibold text-amber-100 tracking-wide shadow">
-                  Toca para abrir
+                  ${cardDecorIcons[i]} Toca para abrir
                 </div>
               </div>
 
-              <!-- Cara trasera (Entregada / Escarchada) -->
+              <!-- Cara trasera (Carta tradicional de tréboles) -->
               <div class="card-face card-back">
-                <span class="text-[11px] uppercase tracking-widest text-amber-200/75 font-semibold mb-1">
-                  Regalo
-                </span>
-                <span class="font-display text-5xl sm:text-6xl font-extrabold text-gold-gradient leading-none mb-3 drop-shadow">
-                  ${giftNumber}
-                </span>
-                <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-950/90 border border-amber-400/45 text-[11px] font-semibold text-amber-200 shadow">
-                  ✓ Entregado
+                ${buildTraditionalClubCardHTML(clubCard, false)}
+                <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-full bg-emerald-900/90 text-[9px] font-semibold text-amber-200 shadow z-10">
+                  #${cardNumber}
                 </span>
               </div>
             </div>
@@ -923,7 +1124,8 @@
         if (isAnimating || state.opened.includes(index)) return;
         isAnimating = true;
 
-        const giftNumber = state.assignments[index];
+        const cardNumber = index + 1;
+        const clubCard = state.assignments[index];
 
         // Registrar como abierta y guardar
         state.opened.push(index);
@@ -937,15 +1139,15 @@
           sceneEl.classList.remove('is-opening');
           sceneEl.classList.add('is-flipped', 'is-opened');
           sceneEl.disabled = true;
-          sceneEl.setAttribute('aria-label', `Tarjeta entregada. Regalo número ${giftNumber}`);
+          sceneEl.setAttribute('aria-label', `Tarjeta ${cardNumber} abierta. Carta ${clubCard} de tréboles`);
 
           updateUIControls();
           playRevealChime();
 
-          // Paso 3: mostrar modal con rayos giratorios y confeti
+          // Paso 3: mostrar modal con la carta de tréboles gigante y confeti
           setTimeout(() => {
-            modalGiftNumber.textContent = giftNumber;
-            modalGiftText.textContent = giftNumber;
+            modalRealCard.innerHTML = buildTraditionalClubCardHTML(clubCard, true);
+            modalGiftText.textContent = `${clubCard} de Tréboles ♣`;
 
             revealModal.classList.remove('hidden');
             revealModal.classList.add('flex');
@@ -1023,35 +1225,41 @@
       function initSnowCanvas() {
         const canvas = document.getElementById('snow-canvas');
         const ctx = canvas.getContext('2d');
+        const isSmallScreen = window.innerWidth < 640;
+        const count = isSmallScreen ? 42 : 68;
         let width = (canvas.width = window.innerWidth);
         let height = (canvas.height = window.innerHeight);
 
-        const particles = Array.from({ length: 85 }, () => {
+        const particles = Array.from({ length: count }, () => {
           const layer = Math.random();
-          const isGold = Math.random() > 0.78;
+          const isGold = Math.random() > 0.8;
           return {
             x: Math.random() * width,
             y: Math.random() * height,
-            r: isGold ? Math.random() * 2 + 1 : layer > 0.65 ? Math.random() * 3.2 + 1.8 : Math.random() * 1.6 + 0.6,
-            speedY: isGold ? Math.random() * 0.4 + 0.15 : layer > 0.65 ? Math.random() * 1.0 + 0.45 : Math.random() * 0.55 + 0.2,
-            speedX: (Math.random() - 0.5) * 0.55,
+            r: isGold ? Math.random() * 2 + 1 : layer > 0.65 ? Math.random() * 2.8 + 1.5 : Math.random() * 1.5 + 0.6,
+            speedY: isGold ? Math.random() * 0.4 + 0.15 : layer > 0.65 ? Math.random() * 0.9 + 0.4 : Math.random() * 0.5 + 0.2,
+            speedX: (Math.random() - 0.5) * 0.45,
             isGold,
-            alpha: isGold ? Math.random() * 0.65 + 0.25 : layer > 0.65 ? Math.random() * 0.55 + 0.25 : Math.random() * 0.4 + 0.15,
+            alpha: isGold ? Math.random() * 0.6 + 0.25 : layer > 0.65 ? Math.random() * 0.5 + 0.25 : Math.random() * 0.35 + 0.15,
             twinklePhase: Math.random() * Math.PI * 2
           };
         });
 
+        let resizeTimer;
         window.addEventListener('resize', () => {
-          width = canvas.width = window.innerWidth;
-          height = canvas.height = window.innerHeight;
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+          }, 120);
         });
 
         function animate() {
           ctx.clearRect(0, 0, width, height);
           for (const p of particles) {
             p.y += p.speedY;
-            p.x += p.speedX + Math.sin(p.y * 0.012) * 0.18;
-            p.twinklePhase += 0.03;
+            p.x += p.speedX + Math.sin(p.y * 0.01) * 0.16;
+            p.twinklePhase += 0.025;
 
             if (p.y > height + 8) {
               p.y = -8;
